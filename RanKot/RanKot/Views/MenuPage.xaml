@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="RanKot.Views.MenuPage"
+             Title="תפריט ראשי">
+    <VerticalStackLayout Padding="30" Spacing="12" VerticalOptions="Center">
+        <Label Text="RanKot" FontSize="36" FontAttributes="Bold" HorizontalOptions="Center" />
+        <Label Text="דירוג מניות והצגת גרפים" HorizontalOptions="Center" />
+        <Button Text="רשימת מניות" Command="{Binding StocksCommand}" />
+        <Button Text="אודות" Command="{Binding AboutCommand}" />
+        <Button Text="התנתקות" Command="{Binding LogoutCommand}" />
+    </VerticalStackLayout>
+</ContentPage>

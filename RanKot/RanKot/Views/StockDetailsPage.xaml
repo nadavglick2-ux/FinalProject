@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="RanKot.Views.StockDetailsPage"
+             Title="פרטי מניה">
+    <VerticalStackLayout Padding="30" Spacing="12">
+        <Label Text="{Binding Stock.Symbol}" FontSize="32" FontAttributes="Bold" HorizontalOptions="Center" />
+        <Label Text="{Binding Stock.Name}" FontSize="20" HorizontalOptions="Center" />
+        <Label Text="{Binding Stock.Price, StringFormat='מחיר: {0}'}" />
+        <Label Text="{Binding Stock.ChangePercent, StringFormat='שינוי: {0}%'}" />
+        <Label Text="{Binding Stock.Rating, StringFormat='דירוג: {0}'}" FontAttributes="Bold" />
+        <Border HeightRequest="200" Stroke="Gray" Padding="10">
+            <Label Text="כאן יוצג גרף המניה" HorizontalOptions="Center" VerticalOptions="Center" />
+        </Border>
+    </VerticalStackLayout>
+</ContentPage>
