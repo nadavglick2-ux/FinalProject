@@ -1,7 +1,14 @@
+using SQLite;
+
 namespace RanKot.Models;
 
+[Table("Stocks")]
 public class Stock
 {
+    [PrimaryKey, AutoIncrement]
+    public int Id { get; set; }
+
+    [Unique]
     public string Symbol { get; set; } = "";
     public string Name { get; set; } = "";
     public double Price { get; set; }
