@@ -1,9 +1,25 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
 VisualStudioVersion = 18.12.12405.243 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RanKot", "RanKot\RanKot.csproj", "{857415B6-590C-44D4-BA18-7C5AF6A3FB9B}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Docs", "Docs", "{A1B2C3D4-0001-4A0A-9B0B-000000000001}"
+	ProjectSection(SolutionItems) = preProject
+		..\Docs\תבנית תיק פרויקט.docx = ..\Docs\תבנית תיק פרויקט.docx
+		..\Docs\תבנית תיק פרויקט.docx.pdf = ..\Docs\תבנית תיק פרויקט.docx.pdf
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Diagrams", "Diagrams", "{A1B2C3D4-0002-4A0A-9B0B-000000000002}"
+	ProjectSection(SolutionItems) = preProject
+		..\Diagrams\RanKot_ClassDiagram.png = ..\Diagrams\RanKot_ClassDiagram.png
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Queries", "Queries", "{A1B2C3D4-0003-4A0A-9B0B-000000000003}"
+	ProjectSection(SolutionItems) = preProject
+		..\Queries\CreateMyProjectDB.sql = ..\Queries\CreateMyProjectDB.sql
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
