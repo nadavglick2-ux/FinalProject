@@ -2,6 +2,7 @@ using SQLite;
 
 namespace RanKot.Models;
 
+// מניה במערכת
 [Table("Stocks")]
 public class Stock
 {
