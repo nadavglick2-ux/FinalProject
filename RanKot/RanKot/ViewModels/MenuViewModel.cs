@@ -16,6 +16,6 @@ public class MenuViewModel : BaseViewModel
     {
         StocksCommand = new Command(() => GoToStocks?.Invoke());
         AboutCommand = new Command(() => GoToAbout?.Invoke());
-        LogoutCommand = new Command(() => Logout?.Invoke());
+        LogoutCommand = new Command(() => { AppSession.CurrentUser = null; Logout?.Invoke(); });
     }
 }

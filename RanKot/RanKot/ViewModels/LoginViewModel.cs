@@ -5,6 +5,8 @@ namespace RanKot.ViewModels;
 
 public class LoginViewModel : BaseViewModel
 {
+    private readonly IDatabaseService databaseService;
+
     private string username = "";
     public string Username { get => username; set => SetProperty(ref username, value); }
 
@@ -20,8 +22,9 @@ public class LoginViewModel : BaseViewModel
     public event Action? GoToRegister;
     public event Action? LoggedIn;
 
-    public LoginViewModel()
+    public LoginViewModel(IDatabaseService databaseService)
     {
+        this.databaseService = databaseService;
         LoginCommand = new Command(async () => await OnLogin());
         GoToRegisterCommand = new Command(() => GoToRegister?.Invoke());
     }
@@ -33,12 +36,16 @@ public class LoginViewModel : BaseViewModel
             Message = "יש למלא שם משתמש וסיסמה";
             return;
         }
-        if (await AuthService.Login(Username, Password))
+        var user = await databaseService.ValidateUserAsync(Username, Password);
+        if (user != null)
         {
+            AppSession.CurrentUser = user;
             Message = "התחברת בהצלחה";
             LoggedIn?.Invoke();
         }
         else
+        {
             Message = "שם משתמש או סיסמה שגויים";
+        }
     }
 }

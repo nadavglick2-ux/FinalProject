@@ -1,4 +1,4 @@
-﻿using System.Windows.Input;
+using System.Windows.Input;
 using RanKot.Models;
 using RanKot.Services;
 
@@ -6,6 +6,8 @@ namespace RanKot.ViewModels;
 
 public class RegisterViewModel : BaseViewModel
 {
+    private readonly IDatabaseService databaseService;
+
     private string username = "";
     public string Username { get => username; set => SetProperty(ref username, value); }
 
@@ -27,8 +29,9 @@ public class RegisterViewModel : BaseViewModel
     public event Action? Registered;
     public event Action? Back;
 
-    public RegisterViewModel()
+    public RegisterViewModel(IDatabaseService databaseService)
     {
+        this.databaseService = databaseService;
         RegisterCommand = new Command(async () => await OnRegister());
         BackCommand = new Command(() => Back?.Invoke());
     }
@@ -46,9 +49,14 @@ public class RegisterViewModel : BaseViewModel
             Message = "הסיסמאות אינן תואמות";
             return;
         }
+        if (await databaseService.DoesUserExistAsync(Username))
+        {
+            Message = "שם המשתמש כבר קיים";
+            return;
+        }
 
         var user = new User { Username = Username, Email = Email, Password = Password };
-        if (await AuthService.Register(user))
+        if (await databaseService.RegisterUserAsync(user))
         {
             Message = "החשבון נשמר בהצלחה";
             Registered?.Invoke();
