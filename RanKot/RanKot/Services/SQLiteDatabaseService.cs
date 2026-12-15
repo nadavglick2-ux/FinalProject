@@ -77,10 +77,15 @@ public class SQLiteDatabaseService : IDatabaseService
         if (await DoesUserExistAsync(user.Username))
             return false;
 
-        user.Password = PasswordHelper.Hash(user.Password);
+        var toInsert = new User
+        {
+            Username = user.Username,
+            Email = user.Email,
+            Password = PasswordHelper.Hash(user.Password)
+        };
         try
         {
-            return await connection!.InsertAsync(user) == 1;
+            return await connection!.InsertAsync(toInsert) == 1;
         }
         catch (SQLiteException)
         {

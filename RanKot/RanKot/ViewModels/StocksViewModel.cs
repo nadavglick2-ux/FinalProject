@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Windows.Input;
 using RanKot.Models;
 using RanKot.Services;
@@ -23,9 +24,16 @@ public class StocksViewModel : BaseViewModel
 
     private async Task LoadStocksAsync()
     {
-        var stocks = await databaseService.GetStocksAsync();
-        Stocks.Clear();
-        foreach (var stock in stocks)
-            Stocks.Add(stock);
+        try
+        {
+            var stocks = await databaseService.GetStocksAsync();
+            Stocks.Clear();
+            foreach (var stock in stocks)
+                Stocks.Add(stock);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Failed to load stocks: {ex.Message}");
+        }
     }
 }
