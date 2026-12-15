@@ -1,4 +1,4 @@
-using SQLite;
+﻿using SQLite;
 using RanKot.Models;
 
 namespace RanKot.Services;
@@ -52,9 +52,9 @@ public class SQLiteDatabaseService : IDatabaseService
         foreach (var stock in stocks)
             await conn.InsertAsync(stock);
 
-        // Sample comments linked to the freshly inserted stocks (video-item analog).
-        await conn.InsertAsync(new Comment { UserId = admin.Id, StockId = stocks[0].Id, Text = "NVDA חזקה, כדאי להמשיך לעקוב." });
-        await conn.InsertAsync(new Comment { UserId = admin.Id, StockId = stocks[1].Id, Text = "אפל יציבה, מתאימה להחזקה ארוכה." });
+        // Sample comments linked to the freshly inserted stocks.
+        await conn.InsertAsync(new Comment { UserId = admin.Id, StockId = stocks[0].Id, Text = "NVDA ׳—׳–׳§׳”, ׳›׳“׳׳™ ׳׳”׳׳©׳™׳ ׳׳¢׳§׳•׳‘." });
+        await conn.InsertAsync(new Comment { UserId = admin.Id, StockId = stocks[1].Id, Text = "׳׳₪׳ ׳™׳¦׳™׳‘׳”, ׳׳×׳׳™׳׳” ׳׳”׳—׳–׳§׳” ׳׳¨׳•׳›׳”." });
     }
 
     public async Task<User?> GetUserAsync(string username)
