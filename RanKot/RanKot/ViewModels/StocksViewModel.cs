@@ -6,13 +6,18 @@ using RanKot.Services;
 
 namespace RanKot.ViewModels;
 
+// ה-ViewModel של רשימת המניות - טוען את המניות מהמסד ומנהל בחירת מניה
 public class StocksViewModel : BaseViewModel
 {
+    // שירות מסד הנתונים - משמש לטעינת המניות
     private readonly IDatabaseService databaseService;
 
+    // אוסף המניות המוצג ברשימה - מתעדכן אוטומטית בממשק
     public ObservableCollection<Stock> Stocks { get; } = new();
 
+    // פקודת בחירת מניה מהרשימה
     public ICommand SelectCommand { get; }
+    // אירוע בחירת מניה - העמוד המחבר פותח את מסך פרטי המניה
     public event Action<Stock>? StockSelected;
 
     public StocksViewModel(IDatabaseService databaseService)
@@ -22,6 +27,8 @@ public class StocksViewModel : BaseViewModel
         _ = LoadStocksAsync();
     }
 
+    // טוען את כל המניות מהמסד וממלא את הרשימה;
+    // בשגיאה רושם את הפרטים לפלט הדיבוג ולא שובר את האפליקציה
     private async Task LoadStocksAsync()
     {
         try

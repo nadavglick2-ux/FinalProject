@@ -6,11 +6,13 @@ namespace RanKot;
 
 public static class MauiProgram
 {
+	// יוצרת ומאתחלת את אובייקט האפליקציה של MAUI
 	public static MauiApp CreateMauiApp()
 	{
 		var builder = MauiApp.CreateBuilder();
 		builder
 			.UseMauiApp<App>()
+			// רישום הגופנים בשימוש האפליקציה
 			.ConfigureFonts(fonts =>
 			{
 				fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -21,6 +23,8 @@ public static class MauiProgram
 		builder.Logging.AddDebug();
 #endif
 
+		// רישום השירותים למכולת התלויות (Dependency Injection):
+		// שירות המסד הוא singleton יחיד, וה-ViewModels נוצרים מחדש בכל בקשה
 		builder.Services.AddSingleton<IDatabaseService, SQLiteDatabaseService>();
 		builder.Services.AddTransient<LoginViewModel>();
 		builder.Services.AddTransient<RegisterViewModel>();

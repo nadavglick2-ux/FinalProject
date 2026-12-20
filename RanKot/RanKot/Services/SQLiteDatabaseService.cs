@@ -3,17 +3,22 @@ using RanKot.Models;
 
 namespace RanKot.Services;
 
+// מימוש שירות מסד הנתונים באמצעות SQLite - כל הפעולות על הטבלאות עוברות דרכו
 public class SQLiteDatabaseService : IDatabaseService
 {
+    // חיבור אסינכרוני למסד הנתונים - נפתח פעם אחת במהלך האתחול
     private SQLiteAsyncConnection? connection;
+    // משימת האתחול - מבטיחה שהאתחול מתבצע פעם אחת בלבד, גם מקריאות מקבילות
     private Task? initializeTask;
 
+    // אתחול המסד בפעם הראשונה שמופעל; בהמשך מחזיר את משימת האתחול שכבר קיימת
     public Task InitializeAsync()
     {
         initializeTask ??= InitializeCoreAsync();
         return initializeTask;
     }
 
+    // יוצרת את החיבור, את כל הטבלאות וממלאת נתוני התחלה
     private async Task InitializeCoreAsync()
     {
         connection = new SQLiteAsyncConnection(Constants.DatabasePath, Constants.DatabaseFlags);
@@ -25,6 +30,7 @@ public class SQLiteDatabaseService : IDatabaseService
         await SeedInitialDataAsync();
     }
 
+    // ממלאת נתוני דוגמה - רק במסד חדש לחלוטין (כשאין משתמשים בטבלה)
     private async Task SeedInitialDataAsync()
     {
         var conn = connection!;
@@ -57,6 +63,7 @@ public class SQLiteDatabaseService : IDatabaseService
         await conn.InsertAsync(new Comment { UserId = admin.Id, StockId = stocks[1].Id, Text = "אפל יציבה, מתאימה להחזקה ארוכה." });
     }
 
+    // חיפוש משתמש לפי שם משתמש ללא תלות ברישיות (אמצעות LOWER)
     public async Task<User?> GetUserAsync(string username)
     {
         await InitializeAsync();
@@ -66,11 +73,13 @@ public class SQLiteDatabaseService : IDatabaseService
         return users.FirstOrDefault();
     }
 
+    // בדיקה האם שם המשתמש כבר קיים במסד
     public async Task<bool> DoesUserExistAsync(string username)
     {
         return await GetUserAsync(username) != null;
     }
 
+    // הרשמת משתמש חדש - הסיסמה מוצפנת לפני השמירה במסד
     public async Task<bool> RegisterUserAsync(User user)
     {
         await InitializeAsync();
@@ -93,6 +102,7 @@ public class SQLiteDatabaseService : IDatabaseService
         }
     }
 
+    // אימות משתמש וסיסמה - מחזיר את המשתמש אם האימות תקין, אחרת null
     public async Task<User?> ValidateUserAsync(string username, string password)
     {
         await InitializeAsync();
@@ -102,12 +112,14 @@ public class SQLiteDatabaseService : IDatabaseService
         return PasswordHelper.Verify(password, user.Password) ? user : null;
     }
 
+    // שליפת כל המניות, ממוינות לפי המזהה
     public async Task<List<Stock>> GetStocksAsync()
     {
         await InitializeAsync();
         return await connection!.Table<Stock>().OrderBy(s => s.Id).ToListAsync();
     }
 
+    // הוספת מניה חדשה (Id == 0) או עדכון מניה קיימת
     public async Task<int> SaveStockAsync(Stock stock)
     {
         await InitializeAsync();
@@ -116,6 +128,7 @@ public class SQLiteDatabaseService : IDatabaseService
             : await connection!.UpdateAsync(stock);
     }
 
+    // מחיקת מניה יחד עם כל התגובות שמשויכות אליה - הכל בתוך טרנזקציה אחת
     public async Task<int> DeleteStockAsync(int stockId)
     {
         await InitializeAsync();
@@ -128,12 +141,14 @@ public class SQLiteDatabaseService : IDatabaseService
         return deleted;
     }
 
+    // שליפת כל התגובות למניה נתונה
     public async Task<List<Comment>> GetCommentsByStockAsync(int stockId)
     {
         await InitializeAsync();
         return await connection!.Table<Comment>().Where(c => c.StockId == stockId).ToListAsync();
     }
 
+    // שמירת תגובה חדשה (Id == 0) או עדכון תגובה קיימת
     public async Task<int> SaveCommentAsync(Comment comment)
     {
         await InitializeAsync();

@@ -3,7 +3,17 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="RanKot.Views.StocksPage"
              Title="רשימת מניות">
-    <VerticalStackLayout Padding="15" Spacing="8">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <!-- סרגל ניווט: חזרה לעמוד הקודם / מעבר לעמוד הבא בהיסטוריה -->
+        <HorizontalStackLayout Grid.Row="0" HorizontalOptions="Center" Spacing="8" Padding="0,8,0,0">
+            <Button x:Name="BackButton" Text="חזרה" Clicked="OnBackClicked" Padding="16,4" FontSize="13" />
+            <Button x:Name="ForwardButton" Text="הבא" Clicked="OnForwardClicked" Padding="16,4" FontSize="13" />
+        </HorizontalStackLayout>
+    <VerticalStackLayout Grid.Row="1" Padding="15" Spacing="8">
         <Grid ColumnDefinitions="60,*,70,70,100">
             <Label Text="סימול" FontAttributes="Bold" />
             <Label Grid.Column="1" Text="שם" FontAttributes="Bold" />
@@ -28,4 +38,5 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
     </VerticalStackLayout>
+    </Grid>
 </ContentPage>

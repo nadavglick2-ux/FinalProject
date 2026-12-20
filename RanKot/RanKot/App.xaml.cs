@@ -1,7 +1,8 @@
-﻿using RanKot.Views;
+using RanKot.Views;
 
 namespace RanKot;
 
+// נקודת הכניסה של האפליקציה - יוצרת את החלון הראשי ומאתחלת את MAUI
 public partial class App : Application
 {
 	public App()
@@ -9,6 +10,8 @@ public partial class App : Application
 		InitializeComponent();
 	}
 
+	// יוצרת את החלון הראשי: מסך ההתחברות בתוך NavigationPage
+	// (ה-NavigationPage מנהל את מחסנית המסכים ומאפשר ניווט בין מסכים)
 	protected override Window CreateWindow(IActivationState? activationState)
 	{
 		return new Window(new NavigationPage(new LoginPage()));
