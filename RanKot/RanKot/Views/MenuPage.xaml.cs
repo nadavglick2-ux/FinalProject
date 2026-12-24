@@ -17,6 +17,14 @@ public partial class MenuPage : ContentPage
         vm.GoToAbout += async () => await AppNavigation.PushAsync(Navigation, new AboutPage());
         // התנתקות: איפוס היסטוריית הניווט וחזרה לעמוד השורש (מסך ההתחברות)
         vm.Logout += async () => { AppNavigation.ClearHistory(); await Navigation.PopToRootAsync(); };
+        // החלפת שפה: הכיווניות כבר הוחלה בשירות; כאן מרעננים את הטקסטים ומעדכנים את העמוד
+        vm.LanguageChanged += _ =>
+        {
+            vm.RefreshLanguageTexts();
+            FlowDirection = LocalizationService.IsRightToLeft
+                ? FlowDirection.RightToLeft
+                : FlowDirection.LeftToRight;
+        };
     }
 
     // עדכון מצב לחצני הניווט בכל הופעה מחודשת של העמוד

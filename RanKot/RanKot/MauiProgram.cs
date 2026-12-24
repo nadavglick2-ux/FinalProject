@@ -26,6 +26,8 @@ public static class MauiProgram
 		// רישום השירותים למכולת התלויות (Dependency Injection):
 		// שירות המסד הוא singleton יחיד, וה-ViewModels נוצרים מחדש בכל בקשה
 		builder.Services.AddSingleton<IDatabaseService, SQLiteDatabaseService>();
+		// שירות נתוני השוק - שרת פייתון מקומי עם מטמון של 15 דקות
+		builder.Services.AddSingleton<IStockService, StockService>();
 		builder.Services.AddTransient<LoginViewModel>();
 		builder.Services.AddTransient<RegisterViewModel>();
 		builder.Services.AddTransient<StocksViewModel>();

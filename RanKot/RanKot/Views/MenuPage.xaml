@@ -18,6 +18,14 @@
         <Label Text="דירוג מניות והצגת גרפים" HorizontalOptions="Center" />
         <Button Text="רשימת מניות" Command="{Binding StocksCommand}" />
         <Button Text="אודות" Command="{Binding AboutCommand}" />
+        <!-- הגדרת שפה: מעבר בין עברית (מימין לשמאל) לאנגלית (משמאל לימין) -->
+        <Border Stroke="#D0D0D0" StrokeThickness="1" Padding="12" Margin="0,8,0,0">
+            <VerticalStackLayout Spacing="6">
+                <Label Text="שפת התצוגה" FontAttributes="Bold" HorizontalOptions="Center" />
+                <Label Text="{Binding LanguageStatusText}" FontSize="12" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                <Button Text="{Binding LanguageButtonText}" Command="{Binding ToggleLanguageCommand}" FontSize="13" />
+            </VerticalStackLayout>
+        </Border>
         <Button Text="התנתקות" Command="{Binding LogoutCommand}" />
     </VerticalStackLayout>
     </Grid>

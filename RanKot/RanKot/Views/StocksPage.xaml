@@ -1,42 +1,131 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:RanKot.ViewModels"
+             xmlns:svc="clr-namespace:RanKot.Services"
              x:Class="RanKot.Views.StocksPage"
+             x:DataType="vm:StocksViewModel"
              Title="רשימת מניות">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <!-- סרגל ניווט: חזרה לעמוד הקודם / מעבר לעמוד הבא בהיסטוריה -->
         <HorizontalStackLayout Grid.Row="0" HorizontalOptions="Center" Spacing="8" Padding="0,8,0,0">
             <Button x:Name="BackButton" Text="חזרה" Clicked="OnBackClicked" Padding="16,4" FontSize="13" />
             <Button x:Name="ForwardButton" Text="הבא" Clicked="OnForwardClicked" Padding="16,4" FontSize="13" />
         </HorizontalStackLayout>
-    <VerticalStackLayout Grid.Row="1" Padding="15" Spacing="8">
-        <Grid ColumnDefinitions="60,*,70,70,100">
-            <Label Text="סימול" FontAttributes="Bold" />
-            <Label Grid.Column="1" Text="שם" FontAttributes="Bold" />
-            <Label Grid.Column="2" Text="מחיר" FontAttributes="Bold" />
-            <Label Grid.Column="3" Text="שינוי %" FontAttributes="Bold" />
-            <Label Grid.Column="4" Text="דירוג" FontAttributes="Bold" />
-        </Grid>
-        <CollectionView ItemsSource="{Binding Stocks}"
-                        SelectionMode="Single"
-                        SelectionChangedCommand="{Binding SelectCommand}"
-                        SelectionChangedCommandParameter="{Binding SelectedItem, Source={RelativeSource Self}}">
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <Grid Padding="8" ColumnDefinitions="60,*,70,70,100">
-                        <Label Text="{Binding Symbol}" FontAttributes="Bold" />
-                        <Label Grid.Column="1" Text="{Binding Name}" />
-                        <Label Grid.Column="2" Text="{Binding Price}" />
-                        <Label Grid.Column="3" Text="{Binding ChangePercent}" />
-                        <Label Grid.Column="4" Text="{Binding Rating}" />
-                    </Grid>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
-    </VerticalStackLayout>
+
+        <!-- חיפוש טיקר: מקלידים סימול או שם חברה ולוחצים "חפש" -->
+        <VerticalStackLayout Grid.Row="1" Padding="15,8,15,0" Spacing="6">
+            <Grid ColumnDefinitions="*,90,90" ColumnSpacing="6">
+                <Entry Grid.Column="0"
+                       Text="{Binding SearchText}"
+                       Placeholder="חפש מניה (למשל NVDA או Apple)"
+                       ReturnType="Search"
+                       ReturnCommand="{Binding SearchCommand}"
+                       HeightRequest="42" />
+                <Button Grid.Column="1" Text="חפש" Command="{Binding SearchCommand}" FontSize="13" />
+                <Button Grid.Column="2" Text="רענן" Command="{Binding RefreshCommand}" FontSize="13" />
+            </Grid>
+
+            <!-- הצעות מהחיפוש - לחיצה מוסיפה את המניה לרשימה -->
+            <CollectionView ItemsSource="{Binding Suggestions}"
+                            SelectionMode="Single"
+                            SelectedItem="{Binding SelectedSuggestion}"
+                            HeightRequest="130">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="svc:StockSearchResult">
+                        <Grid Padding="6,4" ColumnDefinitions="100,*">
+                            <Label Grid.Column="0"
+                                   Text="{Binding Symbol}"
+                                   FontAttributes="Bold"
+                                   FontSize="13" />
+                            <Label Grid.Column="1"
+                                   Text="{Binding Display}"
+                                   FontSize="12"
+                                   TextColor="#555"
+                                   LineBreakMode="TailTruncation" />
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </VerticalStackLayout>
+
+        <VerticalStackLayout Grid.Row="2" Padding="15" Spacing="8">
+            <Grid ColumnDefinitions="70,*,80,90,100">
+                <Label Text="סימול" FontAttributes="Bold" FontSize="13" />
+                <Label Grid.Column="1" Text="שם" FontAttributes="Bold" FontSize="13" />
+                <Label Grid.Column="2" Text="מחיר" FontAttributes="Bold" FontSize="13" />
+                <Label Grid.Column="3" Text="שינוי" FontAttributes="Bold" FontSize="13" />
+                <Label Grid.Column="4" Text="דירוג" FontAttributes="Bold" FontSize="13" />
+            </Grid>
+            <CollectionView ItemsSource="{Binding Stocks}"
+                            SelectionMode="Single"
+                            SelectionChangedCommand="{Binding SelectCommand}"
+                            SelectionChangedCommandParameter="{Binding SelectedItem, Source={RelativeSource Self}}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:StockRow">
+                        <Grid Padding="8,6" ColumnDefinitions="70,*,80,90,100">
+                            <Label Text="{Binding Symbol}" FontAttributes="Bold" VerticalOptions="Center" />
+
+                            <Label Grid.Column="1"
+                                   Text="{Binding Name}"
+                                   FontSize="13"
+                                   LineBreakMode="TailTruncation"
+                                   VerticalOptions="Center" />
+
+                            <!-- המחיר: ירוק כשהמניה עלתה, אדום כשירדה -->
+                            <Label Grid.Column="2"
+                                   Text="{Binding PriceText}"
+                                   FontAttributes="Bold"
+                                   TextColor="{Binding PriceColor}"
+                                   VerticalOptions="Center" />
+
+                            <!-- השינוי היומי - אותו צבע כמו המחיר -->
+                            <Label Grid.Column="3"
+                                   Text="{Binding ChangeText}"
+                                   TextColor="{Binding PriceColor}"
+                                   FontSize="13"
+                                   VerticalOptions="Center" />
+
+                            <!-- דירוג האות A-F, עם צבע שונה לכל דרגה -->
+                            <Border Grid.Column="4"
+                                    BackgroundColor="{Binding RatingBackgroundColor}"
+                                    StrokeThickness="0"
+                                    Padding="8,4"
+                                    VerticalOptions="Center"
+                                    StrokeShape="RoundRectangle 8">
+                                <HorizontalStackLayout Spacing="6">
+                                    <Label Text="{Binding RatingLetter}"
+                                           FontAttributes="Bold"
+                                           FontSize="16"
+                                           TextColor="{Binding RatingColor}"
+                                           VerticalOptions="Center" />
+                                    <Label Text="{Binding RatingDescription}"
+                                           FontSize="11"
+                                           TextColor="{Binding RatingColor}"
+                                           VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                            </Border>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </VerticalStackLayout>
+
+        <!-- שורת מצב: מקור הנתונים וזמן העדכון האחרון -->
+        <VerticalStackLayout Grid.Row="3" Padding="15,0,15,10" Spacing="2">
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               HeightRequest="22" />
+            <Label Text="{Binding StatusMessage}"
+                   FontSize="11"
+                   TextColor="#666"
+                   HorizontalOptions="Center" />
+        </VerticalStackLayout>
     </Grid>
 </ContentPage>

@@ -7,12 +7,14 @@ namespace RanKot.Views;
 
 public partial class StocksPage : ContentPage
 {
+    private readonly StocksViewModel vm;
+
     // בונה את מסך רשימת המניות: מקשר את ה-ViewModel ומגדיר את אירוע הבחירה
     public StocksPage()
     {
         InitializeComponent();
         // שליפת ה-ViewModel ממכולת התלויות
-        var vm = IPlatformApplication.Current!.Services.GetRequiredService<StocksViewModel>();
+        vm = IPlatformApplication.Current!.Services.GetRequiredService<StocksViewModel>();
         BindingContext = vm;
         // מעבר למסך פרטי המניה - דרך שירות הניווט לניהול היסטוריית "הבא"
         vm.StockSelected += async s => await AppNavigation.PushAsync(Navigation, new StockDetailsPage(s));
@@ -24,6 +26,13 @@ public partial class StocksPage : ContentPage
         base.OnAppearing();
         BackButton.IsEnabled = AppNavigation.CanGoBack(Navigation);
         ForwardButton.IsEnabled = AppNavigation.CanGoForward;
+    }
+
+    // עצירת טיימר הרענון כשעוזבים את המסך, כדי שלא ירוץ ברקע לחינם
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        vm.StopRefresh();
     }
 
     // לחצן "חזרה" בסרגל הניווט - חוזר לעמוד הקודם בהיסטוריה
