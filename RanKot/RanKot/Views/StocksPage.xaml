@@ -13,11 +13,14 @@
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <!-- סרגל ניווט: חזרה לעמוד הקודם / מעבר לעמוד הבא בהיסטוריה -->
-        <HorizontalStackLayout Grid.Row="0" HorizontalOptions="Center" Spacing="8" Padding="0,8,0,0">
-            <Button x:Name="BackButton" Text="חזרה" Clicked="OnBackClicked" Padding="16,4" FontSize="13" />
-            <Button x:Name="ForwardButton" Text="הבא" Clicked="OnForwardClicked" Padding="16,4" FontSize="13" />
-        </HorizontalStackLayout>
+        <!-- סרגל ניווט: חזרה לעמוד הקודם / מעבר לעמוד הבא בהיסטוריה, ושם המשתמש בפינה הימנית העליונה -->
+        <Grid Grid.Row="0" Padding="15,8,15,0">
+            <Label x:Name="UserNameLabel" HorizontalOptions="Start" VerticalOptions="Center" FontSize="13" />
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="8">
+                <Button x:Name="BackButton" Text="חזרה" Clicked="OnBackClicked" Padding="16,4" FontSize="13" />
+                <Button x:Name="ForwardButton" Text="הבא" Clicked="OnForwardClicked" Padding="16,4" FontSize="13" />
+            </HorizontalStackLayout>
+        </Grid>
 
         <!-- חיפוש טיקר: מקלידים סימול או שם חברה ולוחצים "חפש" -->
         <VerticalStackLayout Grid.Row="1" Padding="15,8,15,0" Spacing="6">

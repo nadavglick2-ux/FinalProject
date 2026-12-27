@@ -18,6 +18,8 @@ public partial class AboutPage : ContentPage
         base.OnAppearing();
         BackButton.IsEnabled = AppNavigation.CanGoBack(Navigation);
         ForwardButton.IsEnabled = AppNavigation.CanGoForward;
+        if (AppSession.CurrentUser != null)
+            UserNameLabel.Text = $"משתמש: {AppSession.CurrentUser.Username}";
     }
 
     // לחצן "חזרה" בסרגל הניווט - חוזר לעמוד הקודם בהיסטוריה

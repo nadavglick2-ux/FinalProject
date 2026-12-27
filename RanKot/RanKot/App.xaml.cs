@@ -1,4 +1,3 @@
-using RanKot.Services;
 using RanKot.Views;
 
 namespace RanKot;
@@ -9,19 +8,13 @@ public partial class App : Application
 	public App()
 	{
 		InitializeComponent();
-		// טעינת השפה השמורה (עברית או אנגלית) לפני הצגת המסך הראשון
-		LocalizationService.Load();
 	}
 
 	// יוצרת את החלון הראשי: מסך ההתחברות בתוך NavigationPage
 	// (ה-NavigationPage מנהל את מחסנית המסכים ומאפשר ניווט בין מסכים)
+	// הכיווניות נקבעת מראש לימין-לשמאל - האפליקציה מוצגת בעברית
 	protected override Window CreateWindow(IActivationState? activationState)
 	{
-		// כיווניות ההתחלה נקבעת לפי השפה השמורה
-		var flow = LocalizationService.IsRightToLeft
-			? FlowDirection.RightToLeft
-			: FlowDirection.LeftToRight;
-
-		return new Window(new NavigationPage(new LoginPage())) { FlowDirection = flow };
+		return new Window(new NavigationPage(new LoginPage())) { FlowDirection = FlowDirection.RightToLeft };
 	}
 }

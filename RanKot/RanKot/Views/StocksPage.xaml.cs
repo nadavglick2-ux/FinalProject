@@ -26,6 +26,8 @@ public partial class StocksPage : ContentPage
         base.OnAppearing();
         BackButton.IsEnabled = AppNavigation.CanGoBack(Navigation);
         ForwardButton.IsEnabled = AppNavigation.CanGoForward;
+        if (AppSession.CurrentUser != null)
+            UserNameLabel.Text = $"משתמש: {AppSession.CurrentUser.Username}";
     }
 
     // עצירת טיימר הרענון כשעוזבים את המסך, כדי שלא ירוץ ברקע לחינם
