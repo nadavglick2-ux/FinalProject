@@ -13,6 +13,10 @@ public partial class MenuPage : ContentPage
         BindingContext = vm;
         // מעבר לרשימת המניות - דרך שירות הניווט לניהול היסטוריית "הבא"
         vm.GoToStocks += async () => await AppNavigation.PushAsync(Navigation, new StocksPage());
+        // מעבר למסך ניהול המשתמשים - מנהל בלבד
+        vm.GoToUsers += async () => await AppNavigation.PushAsync(Navigation, new UsersPage());
+        // מעבר למסך שינוי סיסמה - כל משתמש מחובר
+        vm.GoToChangePassword += async () => await AppNavigation.PushAsync(Navigation, new ChangePasswordPage());
         // מעבר למסך "אודות"
         vm.GoToAbout += async () => await AppNavigation.PushAsync(Navigation, new AboutPage());
         // התנתקות: איפוס היסטוריית הניווט וחזרה לעמוד השורש (מסך ההתחברות)
@@ -25,8 +29,14 @@ public partial class MenuPage : ContentPage
         base.OnAppearing();
         BackButton.IsEnabled = AppNavigation.CanGoBack(Navigation);
         ForwardButton.IsEnabled = AppNavigation.CanGoForward;
+        // כפתור ניהול המשתמשים מוצג למנהל בלבד - התאמה לרמת ההרשאה של המחובר
+        UsersButton.IsVisible = AppSession.IsAdmin;
+        // זיהוי המשתמש לפי סוג החשבון: מנהל או משתמש רשום
         if (AppSession.CurrentUser != null)
-            UserNameLabel.Text = $"משתמש: {AppSession.CurrentUser.Username}";
+        {
+            string roleLabel = AppSession.IsAdmin ? "מנהל" : "משתמש";
+            UserNameLabel.Text = $"{roleLabel}: {AppSession.CurrentUser.Username}";
+        }
     }
 
     // לחצן "חזרה" בסרגל הניווט - חוזר לעמוד הקודם בהיסטוריה

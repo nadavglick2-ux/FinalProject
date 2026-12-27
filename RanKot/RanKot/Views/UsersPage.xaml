@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:RanKot.ViewModels"
+             x:Class="RanKot.Views.UsersPage"
+             x:DataType="vm:UsersViewModel"
+             Title="ניהול משתמשים">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <!-- סרגל ניווט: חזרה לעמוד הקודם / מעבר לעמוד הבא בהיסטוריה, ושם המשתמש בפינה הימנית העליונה -->
+        <Grid Grid.Row="0" Padding="15,8,15,0">
+            <Label x:Name="UserNameLabel" HorizontalOptions="Start" VerticalOptions="Center" FontSize="13" />
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="8">
+                <Button x:Name="BackButton" Text="חזרה" Clicked="OnBackClicked" Padding="16,4" FontSize="13" />
+                <Button x:Name="ForwardButton" Text="הבא" Clicked="OnForwardClicked" Padding="16,4" FontSize="13" />
+            </HorizontalStackLayout>
+        </Grid>
+
+        <VerticalStackLayout Grid.Row="1" Padding="15" Spacing="8">
+            <Grid ColumnDefinitions="*,*,90,70">
+                <Label Text="שם משתמש" FontAttributes="Bold" FontSize="13" />
+                <Label Grid.Column="1" Text="אימייל" FontAttributes="Bold" FontSize="13" />
+                <Label Grid.Column="2" Text="תפקיד" FontAttributes="Bold" FontSize="13" />
+                <Label Grid.Column="3" Text="סטטוס" FontAttributes="Bold" FontSize="13" />
+            </Grid>
+
+            <!-- רשימת המשתמשים - בחירה בשורה מאפשרת לבצע עליה פעולות ניהול -->
+            <CollectionView ItemsSource="{Binding Users}"
+                            SelectionMode="Single"
+                            SelectedItem="{Binding SelectedUser}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:UserRow">
+                        <Grid Padding="8,6" ColumnDefinitions="*,*,90,70">
+                            <Label Text="{Binding Username}" FontAttributes="Bold" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="{Binding Email}" FontSize="13" VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                            <Label Grid.Column="2" Text="{Binding RoleText}" VerticalOptions="Center" />
+                            <Label Grid.Column="3" Text="{Binding StatusText}" VerticalOptions="Center" />
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- כפתור רענון -->
+            <Button Text="רענן" Command="{Binding RefreshCommand}" FontSize="13" HorizontalOptions="Center" />
+
+            <!-- כפתורי הפעולות על המשתמש הנבחר - מנהל בלבד -->
+            <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
+                <Button Text="מחיקה" Command="{Binding DeleteCommand}" FontSize="13" />
+                <Button Text="חסימה / פתיחה" Command="{Binding ToggleBlockCommand}" FontSize="13" />
+                <Button Text="העברת תפקיד" Command="{Binding ToggleRoleCommand}" FontSize="13" />
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
+
+        <!-- שורת מצב: התוצאה האחרונה של פעולת ניהול -->
+        <VerticalStackLayout Grid.Row="2" Padding="15,0,15,10" Spacing="2">
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               HeightRequest="22" />
+            <Label Text="{Binding StatusMessage}"
+                   FontSize="11"
+                   TextColor="#666"
+                   HorizontalOptions="Center" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

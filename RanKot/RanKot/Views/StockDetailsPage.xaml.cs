@@ -19,8 +19,12 @@ public partial class StockDetailsPage : ContentPage
         base.OnAppearing();
         BackButton.IsEnabled = AppNavigation.CanGoBack(Navigation);
         ForwardButton.IsEnabled = AppNavigation.CanGoForward;
+        // זיהוי המשתמש לפי סוג החשבון: מנהל או משתמש רשום
         if (AppSession.CurrentUser != null)
-            UserNameLabel.Text = $"משתמש: {AppSession.CurrentUser.Username}";
+        {
+            string roleLabel = AppSession.IsAdmin ? "מנהל" : "משתמש";
+            UserNameLabel.Text = $"{roleLabel}: {AppSession.CurrentUser.Username}";
+        }
     }
 
     // לחצן "חזרה" בסרגל הניווט - חוזר לעמוד הקודם בהיסטוריה

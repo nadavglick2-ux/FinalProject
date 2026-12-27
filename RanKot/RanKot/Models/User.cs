@@ -19,4 +19,12 @@ public class User
 
     // סיסמה מוצפנת בשיטת PBKDF2 - ראה PasswordHelper
     public string Password { get; set; } = "";
+
+    // תפקיד המשתמש בהרשאות - "User" או "Administrator" (רמת "אורח" אינה נשמרת,
+    // היא מצב של משתמש שלא התחבר - ראה AppSession ו-UserRoles)
+    [NotNull]
+    public string Role { get; set; } = UserRoles.User;
+
+    // האם החשבון חסום על ידי מנהל - משתמש חסום אינו יכול להיכנס למערכת
+    public bool IsBlocked { get; set; }
 }

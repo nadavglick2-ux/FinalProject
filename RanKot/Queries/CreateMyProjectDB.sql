@@ -6,11 +6,16 @@
 PRAGMA foreign_keys = ON;
 
 -- Users: registered app users (login / register)
+-- Role: permission level - 'User' (registered) or 'Administrator'; the 'Guest'
+--       level is not a row - it is the logged-out state (no current user)
+-- IsBlocked: 1 when an administrator blocked the account from logging in
 CREATE TABLE IF NOT EXISTS Users (
     Id INTEGER PRIMARY KEY AUTOINCREMENT,
     Username TEXT NOT NULL UNIQUE,
     Email TEXT NOT NULL,
-    Password TEXT NOT NULL
+    Password TEXT NOT NULL,
+    Role TEXT NOT NULL DEFAULT 'User',
+    IsBlocked INTEGER NOT NULL DEFAULT 0
 );
 
 -- Stocks: stocks shown in the app, from the TA Signal Engine website

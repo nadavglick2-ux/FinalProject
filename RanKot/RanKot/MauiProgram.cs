@@ -31,6 +31,8 @@ public static class MauiProgram
 		builder.Services.AddTransient<LoginViewModel>();
 		builder.Services.AddTransient<RegisterViewModel>();
 		builder.Services.AddTransient<StocksViewModel>();
+		// ViewModel של מסך ניהול המשתמשים (מנהל בלבד) - מקבל את שירות המסד בהזרקה
+		builder.Services.AddTransient<UsersViewModel>();
 
 		return builder.Build();
 	}

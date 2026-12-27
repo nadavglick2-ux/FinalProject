@@ -46,15 +46,20 @@ public class LoginViewModel : BaseViewModel
             return;
         }
         var user = await databaseService.ValidateUserAsync(Username, Password);
-        if (user != null)
-        {
-            AppSession.CurrentUser = user;
-            Message = "התחברת בהצלחה";
-            LoggedIn?.Invoke();
-        }
-        else
+        if (user == null)
         {
             Message = "שם משתמש או סיסמה שגויים";
+            return;
         }
+        // משתמש שחסם אותו מנהל אינו יכול להיכנס למערכת
+        if (user.IsBlocked)
+        {
+            Message = "החשבון חסום. פנה למנהל המערכת.";
+            return;
+        }
+
+        AppSession.CurrentUser = user;
+        Message = "התחברת בהצלחה";
+        LoggedIn?.Invoke();
     }
 }

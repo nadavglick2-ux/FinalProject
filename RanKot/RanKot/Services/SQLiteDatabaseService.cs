@@ -27,7 +27,34 @@ public class SQLiteDatabaseService : IDatabaseService
         await connection.CreateTableAsync<Signal>();
         await connection.CreateTableAsync<Comment>();
         await connection.CreateTableAsync<WatchlistItem>();
+        // התאמת מסד קיים: הוספת עמודות ההרשאות למשתמשים שנוצרו לפני התכונה
+        await EnsureUserPermissionColumnsAsync();
         await SeedInitialDataAsync();
+    }
+
+    // מיפוי שורה אחת מתוצאת PRAGMA table_info - שם העמודה בטבלה
+    private sealed class TableColumnInfo
+    {
+        [Column("name")]
+        public string Name { get; set; } = "";
+    }
+
+    // sqlite-net לא מוסיף עמודות לטבלאות שכבר קיימות, לכן מסד ישן (שנוצר
+    // לפני תוספת שדות ההרשאות) מקבל את העמודות ב-ALTER TABLE ידני.
+    // המשתמש admin שהוזרע בהפעלות ישנות מקבל תפקיד מנהל כדי לא לאבד גישה.
+    private async Task EnsureUserPermissionColumnsAsync()
+    {
+        var columns = await connection!.QueryAsync<TableColumnInfo>("PRAGMA table_info(Users)");
+        bool hasRole = columns.Any(c => c.Name == "Role");
+        bool hasBlocked = columns.Any(c => c.Name == "IsBlocked");
+
+        if (!hasRole)
+            await connection.ExecuteAsync("ALTER TABLE Users ADD COLUMN Role TEXT NOT NULL DEFAULT 'User'");
+        if (!hasBlocked)
+            await connection.ExecuteAsync("ALTER TABLE Users ADD COLUMN IsBlocked INTEGER NOT NULL DEFAULT 0");
+
+        if (!hasRole)
+            await connection.ExecuteAsync("UPDATE Users SET Role = 'Administrator' WHERE Username = 'admin'");
     }
 
     // ממלאת נתוני דוגמה - רק במסד חדש לחלוטין (כשאין משתמשים בטבלה)
@@ -39,11 +66,13 @@ public class SQLiteDatabaseService : IDatabaseService
         if (await conn.Table<User>().CountAsync() != 0)
             return;
 
+        // משתמש המנהל הראשוני - התפקיד Administrator מאפשר לנהל משתמשים כבר מההתחלה
         var admin = new User
         {
             Username = "admin",
             Email = "admin@rankot.local",
-            Password = PasswordHelper.Hash("admin123")
+            Password = PasswordHelper.Hash("admin123"),
+            Role = UserRoles.Administrator
         };
         await conn.InsertAsync(admin);
 
@@ -86,11 +115,13 @@ public class SQLiteDatabaseService : IDatabaseService
         if (await DoesUserExistAsync(user.Username))
             return false;
 
+        // כל משתמש שנרשם מקבל את התפקיד הרגיל User - הרשאת מנהל מוענקת רק על ידי מנהל קיים
         var toInsert = new User
         {
             Username = user.Username,
             Email = user.Email,
-            Password = PasswordHelper.Hash(user.Password)
+            Password = PasswordHelper.Hash(user.Password),
+            Role = UserRoles.User
         };
         try
         {
@@ -110,6 +141,49 @@ public class SQLiteDatabaseService : IDatabaseService
         if (user == null)
             return null;
         return PasswordHelper.Verify(password, user.Password) ? user : null;
+    }
+
+    // שליפת כל המשתמשים, ממוינים לפי המזהה - למסך ניהול המשתמשים
+    public async Task<List<User>> GetAllUsersAsync()
+    {
+        await InitializeAsync();
+        return await connection!.Table<User>().OrderBy(u => u.Id).ToListAsync();
+    }
+
+    // שמירת משתמש קיים - Update בלבד (שינוי תפקיד, חסימה או פרטים אחרים)
+    public async Task<int> SaveUserAsync(User user)
+    {
+        await InitializeAsync();
+        return await connection!.UpdateAsync(user);
+    }
+
+    // מחיקת משתמש יחד עם התגובות ורשימות המעקב שכתב - הכל בתוך טרנזקציה אחת
+    public async Task<int> DeleteUserAsync(int userId)
+    {
+        await InitializeAsync();
+        int deleted = 0;
+        await connection!.RunInTransactionAsync(conn =>
+        {
+            conn.Execute("DELETE FROM Comments WHERE UserId = ?", userId);
+            conn.Execute("DELETE FROM Watchlist WHERE UserId = ?", userId);
+            deleted = conn.Execute("DELETE FROM Users WHERE Id = ?", userId);
+        });
+        return deleted;
+    }
+
+    // שינוי סיסמה: אימות הסיסמה הנוכחית מול ה-hash השמור,
+    // הצפנת הסיסמה החדשה ב-PBKDF2 ושמירתה במקום
+    public async Task<bool> ChangePasswordAsync(int userId, string currentPassword, string newPassword)
+    {
+        await InitializeAsync();
+        var user = await connection!.Table<User>().Where(u => u.Id == userId).FirstOrDefaultAsync();
+        if (user == null)
+            return false;
+        if (!PasswordHelper.Verify(currentPassword, user.Password))
+            return false;
+
+        user.Password = PasswordHelper.Hash(newPassword);
+        return await connection!.UpdateAsync(user) == 1;
     }
 
     // שליפת כל המניות, ממוינות לפי המזהה

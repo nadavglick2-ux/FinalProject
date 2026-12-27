@@ -20,6 +20,10 @@
         <Label Text="RanKot" FontSize="36" FontAttributes="Bold" HorizontalOptions="Center" />
         <Label Text="דירוג מניות והצגת גרפים" HorizontalOptions="Center" />
         <Button Text="רשימת מניות" Command="{Binding StocksCommand}" />
+        <!-- כפתור ניהול המשתמשים - מוצג למנהל בלבד (נקבע לפי ההרשאה בקוד שמאחורי העמוד) -->
+        <Button x:Name="UsersButton" Text="ניהול משתמשים" Command="{Binding UsersCommand}" IsVisible="False" />
+        <!-- שינוי סיסמה - זמין לכל משתמש מחובר -->
+        <Button Text="שינוי סיסמה" Command="{Binding ChangePasswordCommand}" />
         <Button Text="אודות" Command="{Binding AboutCommand}" />
         <Button Text="התנתקות" Command="{Binding LogoutCommand}" />
     </VerticalStackLayout>
