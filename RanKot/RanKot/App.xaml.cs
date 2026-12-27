@@ -12,9 +12,12 @@ public partial class App : Application
 
 	// יוצרת את החלון הראשי: מסך ההתחברות בתוך NavigationPage
 	// (ה-NavigationPage מנהל את מחסנית המסכים ומאפשר ניווט בין מסכים)
-	// הכיווניות נקבעת מראש לימין-לשמאל - האפליקציה מוצגת בעברית
+	// הכיווניות נקבעת מראש לימין-לשמאל על החלון ועל דף הניווט -
+	// כך כל המסכים יירשו את הכיווניות וטקסט עברי יתחיל מימין
 	protected override Window CreateWindow(IActivationState? activationState)
 	{
-		return new Window(new NavigationPage(new LoginPage())) { FlowDirection = FlowDirection.RightToLeft };
+		var navigationPage = new NavigationPage(new LoginPage());
+		navigationPage.FlowDirection = FlowDirection.RightToLeft;
+		return new Window(navigationPage) { FlowDirection = FlowDirection.RightToLeft };
 	}
 }
